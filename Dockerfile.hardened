@@ -1,0 +1,17 @@
+# Dockerfile DURCI — Phase 3
+FROM python:3.11-slim AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt --target=/app/deps
+
+FROM python:3.11-slim
+WORKDIR /app
+RUN groupadd -r appgroup && useradd -r -g appgroup -s /sbin/nologin appuser
+COPY --from=builder /app/deps /app/deps
+ENV PYTHONPATH=/app/deps
+COPY app/ ./app/
+RUN chown -R appuser:appgroup /app
+USER appuser
+EXPOSE 5000
+CMD ["python", "-m", "gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "app.routes:app"]

@@ -1,0 +1,29 @@
+version: "3.8"
+services:
+  todo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: todo-app:v1-unsafe
+    container_name: todo-unsafe
+    ports:
+      - "5000:5000"
+
+  todo-app-hardened:
+    build:
+      context: .
+      dockerfile: Dockerfile.hardened
+    image: todo-app:v2-hardened
+    container_name: todo-hardened
+    ports:
+      - "5001:5000"
+    env_file: .env
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    profiles:
+      - hardened

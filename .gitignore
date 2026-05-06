@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+trivy-report-*.json
+hadolint-report.json
+.DS_Store
